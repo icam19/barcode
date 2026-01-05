@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan Barcode Kamera</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Library scanner -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            text-align: center;
+            margin: 0;
+            padding: 15px;
+        }
+        h2 {
+            margin-bottom: 10px;
+        }
+        #reader {
+            max-width: 320px;
+            margin: auto;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #result {
+            margin-top: 15px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 6px;
+            font-size: 16px;
+            word-break: break-all;
+        }
+        button {
+            margin-top: 10px;
+            padding: 8px 14px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Scan Barcode / QR Code</h2>
+
+<div id="reader"></div>
+
+<div id="result">Belum ada hasil</div>
+
+<button onclick="stopScan()">Stop Kamera</button>
+
+<script>
+    const resultBox = document.getElementById("result");
+    let html5QrCode;
+
+    // Kamera belakang (HP) / kamera utama (laptop)
+    const config = {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        rememberLastUsedCamera: true,
+        supportedScanTypes: [
+            Html5QrcodeScanType.SCAN_TYPE_CAMERA
+        ]
+    };
+
+    html5QrCode = new Html5Qrcode("reader");
+
+    Html5Qrcode.getCameras().then(devices => {
+        if (devices && devices.length) {
+
+            // Pilih kamera belakang jika ada
+            let cameraId = devices[0].id;
+            devices.forEach(device => {
+                if (device.label.toLowerCase().includes("back")) {
+                    cameraId = device.id;
+                }
+            });
+
+            html5QrCode.start(
+                cameraId,
+                config,
+                (decodedText, decodedResult) => {
+                    resultBox.innerHTML = "<b>Hasil Scan:</b><br>" + decodedText;
+
+                    // Jika mau auto stop setelah scan:
+                    // html5QrCode.stop();
+                },
+                (errorMessage) => {
+                    // Abaikan error scan
+                }
+            );
+        }
+    }).catch(err => {
+        alert("Kamera tidak bisa diakses");
+    });
+
+    function stopScan() {
+        if (html5QrCode) {
+            html5QrCode.stop().then(() => {
+                document.getElementById("reader").innerHTML = "";
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
